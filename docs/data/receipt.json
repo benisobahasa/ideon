@@ -1,0 +1,118 @@
+{
+  "ideon_version": "0.2.0",
+  "data_sha256": "d53138c5d4103210491fd09e45ec3ae4fd31e229944e120fd5b3d562b1872852",
+  "params": {
+    "alpha": 0.05,
+    "splits": 100,
+    "seed": 0,
+    "cal_fraction": 0.5,
+    "delta": 0.05
+  },
+  "note": "A receipt records inputs and settings so others can rerun the audit. It is not a proof that the labels or results are correct.",
+  "results": {
+    "pooled": {
+      "eng_Latn": {
+        "n": 300,
+        "small_accuracy": 0.7933333333333333,
+        "large_accuracy": 0.89,
+        "mean_risk": 0.046933333333333355,
+        "mean_saved": 0.7483999999999997,
+        "pass_share": 0.01,
+        "fail_share": 0.0,
+        "status": "INCONCLUSIVE"
+      },
+      "hin_Deva": {
+        "n": 300,
+        "small_accuracy": 0.4266666666666667,
+        "large_accuracy": 0.8666666666666667,
+        "mean_risk": 0.03626666666666668,
+        "mean_saved": 0.1439333333333333,
+        "pass_share": 0.01,
+        "fail_share": 0.0,
+        "status": "INCONCLUSIVE"
+      },
+      "ind_Latn": {
+        "n": 300,
+        "small_accuracy": 0.6733333333333333,
+        "large_accuracy": 0.9133333333333333,
+        "mean_risk": 0.0774,
+        "mean_saved": 0.5365333333333334,
+        "pass_share": 0.0,
+        "fail_share": 0.19,
+        "status": "INCONCLUSIVE"
+      },
+      "jav_Latn": {
+        "n": 300,
+        "small_accuracy": 0.43,
+        "large_accuracy": 0.8866666666666667,
+        "mean_risk": 0.06119999999999996,
+        "mean_saved": 0.18493333333333337,
+        "pass_share": 0.0,
+        "fail_share": 0.04,
+        "status": "INCONCLUSIVE"
+      },
+      "swh_Latn": {
+        "n": 300,
+        "small_accuracy": 0.41333333333333333,
+        "large_accuracy": 0.9166666666666666,
+        "mean_risk": 0.017266666666666673,
+        "mean_saved": 0.04873333333333334,
+        "pass_share": 0.22,
+        "fail_share": 0.0,
+        "status": "INCONCLUSIVE"
+      }
+    },
+    "per_language": {
+      "eng_Latn": {
+        "n": 300,
+        "small_accuracy": 0.7933333333333333,
+        "large_accuracy": 0.89,
+        "mean_risk": 0.04406666666666668,
+        "mean_saved": 0.7379333333333331,
+        "pass_share": 0.07,
+        "fail_share": 0.03,
+        "status": "INCONCLUSIVE"
+      },
+      "hin_Deva": {
+        "n": 300,
+        "small_accuracy": 0.4266666666666667,
+        "large_accuracy": 0.8666666666666667,
+        "mean_risk": 0.04246666666666667,
+        "mean_saved": 0.16426666666666667,
+        "pass_share": 0.04,
+        "fail_share": 0.02,
+        "status": "INCONCLUSIVE"
+      },
+      "ind_Latn": {
+        "n": 300,
+        "small_accuracy": 0.6733333333333333,
+        "large_accuracy": 0.9133333333333333,
+        "mean_risk": 0.046466666666666656,
+        "mean_saved": 0.46279999999999993,
+        "pass_share": 0.03,
+        "fail_share": 0.03,
+        "status": "INCONCLUSIVE"
+      },
+      "jav_Latn": {
+        "n": 300,
+        "small_accuracy": 0.43,
+        "large_accuracy": 0.8866666666666667,
+        "mean_risk": 0.039200000000000006,
+        "mean_saved": 0.13299999999999995,
+        "pass_share": 0.08,
+        "fail_share": 0.01,
+        "status": "INCONCLUSIVE"
+      },
+      "swh_Latn": {
+        "n": 300,
+        "small_accuracy": 0.41333333333333333,
+        "large_accuracy": 0.9166666666666666,
+        "mean_risk": 0.044199999999999996,
+        "mean_saved": 0.10553333333333338,
+        "pass_share": 0.07,
+        "fail_share": 0.02,
+        "status": "INCONCLUSIVE"
+      }
+    }
+  }
+}

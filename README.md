@@ -11,11 +11,11 @@ A cascade lets a small model answer when it is confident and calls a large model
 | Threshold | Language | Mean risk | Large calls saved | Status |
 |---|---|---:|---:|---|
 | pooled | synthetic-major | 1.7% | 86.0% | PASS |
-| pooled | synthetic-mid | 7.8% | 82.0% | FAIL |
+| pooled | synthetic-mid | 7.8% | 82.0% | INCONCLUSIVE |
 | pooled | synthetic-minor | 32.3% | 88.0% | FAIL |
 | per language | synthetic-major | 4.9% | 95.3% | INCONCLUSIVE |
 | per language | synthetic-mid | 4.6% | 68.0% | INCONCLUSIVE |
-| per language | synthetic-minor | 1.0% | 1.1% | PASS |
+| per language | synthetic-minor | 1.0% | 1.1% | INCONCLUSIVE |
 
 The pooled threshold averages about 5% over all queries, while the smallest group sits above 30%. Per-language thresholds protect it, and the price is that it saves almost nothing. **Who gets the savings, and who pays for the errors?** is the question Ideon is built to answer.
 
@@ -29,6 +29,18 @@ ideon audit my_data.csv --alpha 0.05 --out ideon-report
 ```
 
 Python 3.9+, no dependencies, CPU only.
+
+## Local small model, Gemini large model
+
+```bash
+pip install torch "transformers>=4.45,<5" datasets requests
+export GEMINI_API_KEY=your_key
+python examples/run_gemini.py --check
+python examples/run_gemini.py
+ideon audit gemini.csv --out results-gemini
+```
+
+Data: [Belebele](https://huggingface.co/datasets/facebook/belebele), CC BY-SA 4.0. It is a public benchmark, so models may have seen it in training. Two questions can share a passage, so rows are not fully independent.
 
 ## Input
 
@@ -67,3 +79,7 @@ Read [docs/METHOD.md](docs/METHOD.md) before quoting any number.
 ## License
 
 Apache-2.0
+
+## Results
+
+Preliminary results on five languages: [docs/RESULTS.md](docs/RESULTS.md).

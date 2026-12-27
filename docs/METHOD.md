@@ -8,11 +8,9 @@ Loss for one query is 1 if it is accepted, the small answer is wrong **and** the
 
 **Modes**: `pooled` uses one threshold for all languages. `per_language` calibrates each language on its own data.
 
-**Status**, from the first split, using one-sided Clopper-Pearson bounds with a Bonferroni correction across languages:
-`PASS` upper bound <= alpha; `FAIL` lower bound > alpha; `INCONCLUSIVE` otherwise.
-A method that targets risk close to alpha will often be INCONCLUSIVE. That is expected.
+**Status**: each random split is classified with one-sided Clopper-Pearson bounds (Bonferroni across languages): pass if upper bound <= alpha, fail if lower bound > alpha. `PASS` or `FAIL` is reported only if at least 90% of splits agree, otherwise `INCONCLUSIVE`. This is a stability rule, not a confidence level, because splits reuse data.
 
-**mean_risk** averages over random splits. Splits reuse data, so it is descriptive, not extra evidence.
+**mean_risk** averages over the same splits. It is descriptive.
 
 ## Limits
 

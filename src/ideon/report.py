@@ -27,11 +27,12 @@ def write(results, data_path, params, out_dir):
              "a correct large-model answer.", ""]
     for mode, rows in results.items():
         lines += [f"## {mode}", "",
-                  "| Language | n test | Mean risk | Saved large calls | Status |",
-                  "|---|---:|---:|---:|---|"]
+                  "| Language | n | Small acc. | Large acc. | Mean risk | Saved large calls | Status |",
+                  "|---|---:|---:|---:|---:|---:|---|"]
         for lang, r in rows.items():
             name = lang.replace("|", "\\|")
-            lines.append(f"| {name} | {r['n_test']} | {r['mean_risk']:.3f} | "
+            lines.append(f"| {name} | {r['n']} | {r['small_accuracy']:.1%} | "
+                         f"{r['large_accuracy']:.1%} | {r['mean_risk']:.3f} | "
                          f"{r['mean_saved']:.1%} | {r['status']} |")
         lines.append("")
     lines += [NOTE, ""]

@@ -5,6 +5,7 @@ from collections import defaultdict
 from .risk import ESCALATE_ALL, bounds, crc_threshold
 
 MODES = ("pooled", "per_language")
+STABLE = 0.9
 
 
 def _split(groups, rng, fraction):
@@ -30,10 +31,10 @@ def _count(rows, threshold):
 
 
 def audit(records, alpha=0.05, splits=100, seed=0, cal_fraction=0.5, delta=0.05):
-    """Audit each language.
+    """Audit each language over many random calibration/test splits.
 
-    mean_risk is averaged over random calibration/test splits. The status uses
-    only the first split, because repeated splits are not independent evidence.
+    PASS or FAIL is reported only if at least STABLE of the splits agree. This is
+    a stability rule, not a confidence level: splits reuse the same data.
     """
     if splits < 1 or not 0 < cal_fraction < 1 or not 0 < delta < 1:
         raise ValueError("need splits >= 1 and fractions between 0 and 1")
@@ -47,33 +48,35 @@ def audit(records, alpha=0.05, splits=100, seed=0, cal_fraction=0.5, delta=0.05)
 
     level = delta / len(groups)  # Bonferroni across languages
     rng = random.Random(seed)
-    sums = {m: {l: [0.0, 0.0] for l in groups} for m in MODES}
-    first = {}
-    for index in range(splits):
+    keys = [(m, l) for m in MODES for l in groups]
+    sums = {k: {"risk": 0.0, "saved": 0.0, "PASS": 0, "FAIL": 0} for k in keys}
+    for _ in range(splits):
         cal, test = _split(groups, rng, cal_fraction)
         for mode in MODES:
             thresholds = _thresholds(cal, alpha, mode)
             for lang, rows in test.items():
                 harmful, accepted = _count(rows, thresholds[lang])
-                sums[mode][lang][0] += harmful / len(rows)
-                sums[mode][lang][1] += accepted / len(rows)
-                if index == 0:
-                    lower, upper = bounds(harmful, len(rows), level)
-                    status = ("FAIL" if lower > alpha
-                              else "PASS" if upper <= alpha else "INCONCLUSIVE")
-                    t = thresholds[lang]
-                    first[mode, lang] = {
-                        "threshold": None if t == ESCALATE_ALL else t,
-                        "n_calibration": len(cal[lang]), "n_test": len(rows),
-                        "test_risk": harmful / len(rows),
-                        "lower": lower, "upper": upper, "status": status,
-                    }
-    return {
-        mode: {
-            lang: dict(first[mode, lang],
-                       mean_risk=sums[mode][lang][0] / splits,
-                       mean_saved=sums[mode][lang][1] / splits)
-            for lang in groups
+                total = sums[mode, lang]
+                total["risk"] += harmful / len(rows)
+                total["saved"] += accepted / len(rows)
+                lower, upper = bounds(harmful, len(rows), level)
+                if lower > alpha:
+                    total["FAIL"] += 1
+                elif upper <= alpha:
+                    total["PASS"] += 1
+
+    def summary(mode, lang):
+        total, rows = sums[mode, lang], groups[lang]
+        shares = {name: total[name] / splits for name in ("PASS", "FAIL")}
+        status = next((n for n, v in shares.items() if v >= STABLE), "INCONCLUSIVE")
+        return {
+            "n": len(rows),
+            "small_accuracy": sum(r.small_correct for r in rows) / len(rows),
+            "large_accuracy": sum(r.large_correct for r in rows) / len(rows),
+            "mean_risk": total["risk"] / splits,
+            "mean_saved": total["saved"] / splits,
+            "pass_share": shares["PASS"], "fail_share": shares["FAIL"],
+            "status": status,
         }
-        for mode in MODES
-    }
+
+    return {mode: {lang: summary(mode, lang) for lang in groups} for mode in MODES}

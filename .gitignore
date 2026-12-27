@@ -5,3 +5,7 @@ dist/
 .venv/
 ideon-report/
 .DS_Store
+*.csv
+*.meta.json
+*.log.jsonl
+results*/
