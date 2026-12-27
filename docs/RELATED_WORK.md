@@ -14,5 +14,5 @@ Found in a limited web search (24 December 2026). Read the sources before relyin
 ## What Ideon does not claim
 
 - It did not invent cascades, conformal risk control or group-conditional calibration.
-- It has no real-language results yet.
+- Its real-language results are preliminary and inconclusive; see RESULTS.md.
 - "Not found in our search" does not mean "does not exist". Please open an issue if you know prior work.
