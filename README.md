@@ -61,6 +61,14 @@ CSV or JSONL, one row per query:
 - `report.md`: per-language risk, savings and status.
 - `receipt.json`: data hash, settings, thresholds and results, so others can rerun it. It is not a proof of correctness.
 
+## Gate a model change
+
+```bash
+ideon compare baseline/receipt.json candidate/receipt.json
+```
+
+See [docs/CI_GATE.md](docs/CI_GATE.md) and [docs/STATISTICAL_VALIDATION.md](docs/STATISTICAL_VALIDATION.md).
+
 ## Where Ideon differs
 
 Calibrated cascades already exist, and so does group-conditional risk control. Ideon does not claim either. It aims at one narrower thing: **a small, model-agnostic audit of cascade safety and savings per language.** We did not find such a tool in a limited search on 24 December 2026. See [docs/RELATED_WORK.md](docs/RELATED_WORK.md).

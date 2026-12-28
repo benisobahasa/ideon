@@ -2,6 +2,7 @@
 import random
 from collections import defaultdict
 
+from .metrics import describe
 from .risk import ESCALATE_ALL, bounds, crc_threshold
 
 MODES = ("pooled", "per_language")
@@ -10,6 +11,20 @@ STABLE = 0.9
 
 def _split(groups, rng, fraction):
     cal, test = {}, {}
+    names = sorted({r.group for rows in groups.values() for r in rows if r.group})
+    if names:
+        # One assignment per group, shared by all languages (parallel texts).
+        rng.shuffle(names)
+        chosen = set(names[:int(len(names) * fraction)])
+        for lang, rows in groups.items():
+            alone = [r for r in rows if not r.group]
+            rng.shuffle(alone)
+            cut = int(len(alone) * fraction)
+            cal[lang] = [r for r in rows if r.group in chosen] + alone[:cut]
+            test[lang] = [r for r in rows if r.group and r.group not in chosen] + alone[cut:]
+            if not cal[lang] or not test[lang]:
+                raise ValueError(f"too few groups to split language {lang}")
+        return cal, test
     for lang, rows in groups.items():
         rows = rows[:]
         rng.shuffle(rows)
@@ -57,13 +72,16 @@ def audit(records, alpha=0.05, splits=100, seed=0, cal_fraction=0.5, delta=0.05,
     rng = random.Random(seed)
     keys = [(m, l) for m in MODES for l in groups]
     sums = {k: {"risk": 0.0, "saved": 0.0, "PASS": 0, "FAIL": 0} for k in keys}
-    for _ in range(splits):
+    first = {}
+    for index in range(splits):
         cal, test = _split(groups, rng, cal_fraction)
         for mode in MODES:
             thresholds = _thresholds(cal, target, mode)
             for lang, rows in test.items():
                 harmful, accepted = _count(rows, thresholds[lang])
                 total = sums[mode, lang]
+                if index == 0:
+                    first[mode, lang] = (rows, thresholds[lang])
                 total["risk"] += harmful / len(rows)
                 total["saved"] += accepted / len(rows)
                 lower, upper = bounds(harmful, len(rows), level)
@@ -84,6 +102,8 @@ def audit(records, alpha=0.05, splits=100, seed=0, cal_fraction=0.5, delta=0.05,
             "mean_saved": total["saved"] / splits,
             "pass_share": shares["PASS"], "fail_share": shares["FAIL"],
             "status": status,
+            **describe(rows, *first[mode, lang], total["saved"] / splits,
+                       total["risk"] / splits, seed),
         }
 
     return {mode: {lang: summary(mode, lang) for lang in groups} for mode in MODES}

@@ -13,6 +13,7 @@ class Record:
     score: float          # small model's confidence, higher = more confident
     small_correct: bool
     large_correct: bool
+    group: str = ""       # rows sharing a group (e.g. a passage) stay together
 
     @property
     def harmful_if_accepted(self) -> bool:
@@ -50,7 +51,8 @@ def load(path):
         if ident in seen:
             raise ValueError(f"row {line}: duplicate id {ident!r}")
         seen.add(ident)
-        records.append(Record(ident, lang, score, small, large))
+        records.append(Record(ident, lang, score, small, large,
+                              str(row.get("group") or "").strip()))
     if not records:
         raise ValueError("no records found")
     return records

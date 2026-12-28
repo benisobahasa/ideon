@@ -52,3 +52,15 @@ Mean risk is lower and fewer large-model calls are saved. All five remain INCONC
 ```bash
 ideon audit docs/data/gemini.csv --calibrate-at 0.025 --out results-margin
 ```
+
+## Sensitivity to the calibration fraction (same data, per language, 5% target)
+
+| Language | Risk at 0.3 / 0.5 / 0.7 | Saved at 0.3 / 0.5 / 0.7 |
+|---|---|---|
+| English | 4.0% / 4.4% / 4.7% | 72% / 74% / 74% |
+| Hindi | 4.2% / 4.2% / 4.5% | 16% / 16% / 17% |
+| Indonesian | 4.2% / 4.6% / 4.8% | 45% / 46% / 47% |
+| Javanese | 3.8% / 3.9% / 4.1% | 13% / 13% / 14% |
+| Swahili | 3.8% / 4.4% / 4.8% | 9% / 11% / 11% |
+
+All statuses stay INCONCLUSIVE. Passage-grouped splitting has not yet been applied to these numbers.
