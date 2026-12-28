@@ -30,12 +30,19 @@ def _count(rows, threshold):
     return sum(r.harmful_if_accepted for r in accepted), len(accepted)
 
 
-def audit(records, alpha=0.05, splits=100, seed=0, cal_fraction=0.5, delta=0.05):
+def audit(records, alpha=0.05, splits=100, seed=0, cal_fraction=0.5, delta=0.05,
+          calibrate_at=None):
     """Audit each language over many random calibration/test splits.
 
     PASS or FAIL is reported only if at least STABLE of the splits agree. This is
     a stability rule, not a confidence level: splits reuse the same data.
+
+    Thresholds are calibrated at calibrate_at (default alpha) and judged against
+    alpha. A lower target leaves a margin: more certain, fewer calls saved.
     """
+    target = alpha if calibrate_at is None else calibrate_at
+    if not 0 < target <= alpha < 1:
+        raise ValueError("need 0 < calibrate_at <= alpha < 1")
     if splits < 1 or not 0 < cal_fraction < 1 or not 0 < delta < 1:
         raise ValueError("need splits >= 1 and fractions between 0 and 1")
     groups = defaultdict(list)
@@ -53,7 +60,7 @@ def audit(records, alpha=0.05, splits=100, seed=0, cal_fraction=0.5, delta=0.05)
     for _ in range(splits):
         cal, test = _split(groups, rng, cal_fraction)
         for mode in MODES:
-            thresholds = _thresholds(cal, alpha, mode)
+            thresholds = _thresholds(cal, target, mode)
             for lang, rows in test.items():
                 harmful, accepted = _count(rows, thresholds[lang])
                 total = sums[mode, lang]

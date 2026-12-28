@@ -14,6 +14,8 @@ def main(argv=None):
         if name == "audit":
             p.add_argument("data")
         p.add_argument("--alpha", type=float, default=0.05)
+        p.add_argument("--calibrate-at", type=float,
+                       help="calibration target, at most alpha (default: alpha)")
         p.add_argument("--splits", type=int, default=100)
         p.add_argument("--seed", type=int, default=0)
         p.add_argument("--out", default="ideon-report")
@@ -24,7 +26,8 @@ def main(argv=None):
             args.data = str(Path(args.out) / "synthetic.csv")
             synthetic.write(args.data, args.seed)
         params = {"alpha": args.alpha, "splits": args.splits, "seed": args.seed,
-                  "cal_fraction": 0.5, "delta": 0.05}
+                  "cal_fraction": 0.5, "delta": 0.05,
+                  "calibrate_at": args.calibrate_at}
         results = audit(data.load(args.data), **params)
         out = report.write(results, args.data, params, args.out)
     except (ValueError, OSError) as error:

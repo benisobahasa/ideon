@@ -52,6 +52,18 @@ class Audit(unittest.TestCase):
         self.assertGreater(res["pooled"]["synthetic-minor"]["mean_risk"], 0.05)
         self.assertLess(res["per_language"]["synthetic-minor"]["mean_risk"], 0.06)
 
+    def test_calibration_margin(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "s.csv"
+            synthetic.write(path)
+            rows = data.load(path)
+        base = audit(rows, splits=5)["per_language"]
+        safe = audit(rows, splits=5, calibrate_at=0.025)["per_language"]
+        for lang in base:
+            self.assertLessEqual(safe[lang]["mean_saved"], base[lang]["mean_saved"])
+        with self.assertRaises(ValueError):
+            audit(rows, splits=1, calibrate_at=0.1)
+
     def test_row_order_does_not_matter(self):
         rows = [rec(i, i % 7 / 7, i % 3 > 0) for i in range(60)]
         self.assertEqual(audit(rows, splits=3), audit(rows[::-1], splits=3))

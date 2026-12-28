@@ -34,3 +34,21 @@ ideon audit docs/data/gemini.csv --out results-check
 ```
 
 The data file holds scores and correctness flags only, derived from [Belebele](https://huggingface.co/datasets/facebook/belebele) (CC BY-SA 4.0); it is shared under the same licence. Settings and the data hash are in `docs/data/receipt.json`. Rerunning the models may give different answers, because hosted models change.
+
+## Exploratory: calibration margin (same data)
+
+Thresholds calibrated at 2.5% and judged against the 5% budget. This was tried **after** seeing the results above, so treat it as exploratory.
+
+| Language | Risk, per language | Saved at 5% target | Saved at 2.5% target |
+|---|---:|---:|---:|
+| English | 1.8% | 73.8% | 62.1% |
+| Indonesian | 1.9% | 46.3% | 39.0% |
+| Hindi | 1.7% | 16.4% | 7.6% |
+| Javanese | 1.4% | 13.3% | 6.6% |
+| Swahili | 1.8% | 10.6% | 4.4% |
+
+Mean risk is lower and fewer large-model calls are saved. All five remain INCONCLUSIVE with per-language thresholds at this sample size.
+
+```bash
+ideon audit docs/data/gemini.csv --calibrate-at 0.025 --out results-margin
+```

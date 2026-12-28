@@ -25,6 +25,9 @@ def write(results, data_path, params, out_dir):
     lines = ["# Ideon audit", "", f"Risk budget alpha = {params['alpha']}. "
              "Risk = share of all queries where accepting the small model lost "
              "a correct large-model answer.", ""]
+    if params.get("calibrate_at") is not None:
+        lines += [f"Thresholds were calibrated at {params['calibrate_at']} and "
+                  "judged against alpha.", ""]
     for mode, rows in results.items():
         lines += [f"## {mode}", "",
                   "| Language | n | Small acc. | Large acc. | Mean risk | Saved large calls | Status |",

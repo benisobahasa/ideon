@@ -12,6 +12,8 @@ Loss for one query is 1 if it is accepted, the small answer is wrong **and** the
 
 **mean_risk** averages over the same splits. It is descriptive.
 
+**Margin**: `--calibrate-at` sets a calibration target below alpha. The threshold controls expected risk at that target, while status is still judged against alpha. Choose it before looking at results.
+
 ## Limits
 
 - The guarantee is on *expected* risk, not on each calibration draw, and not per query.
